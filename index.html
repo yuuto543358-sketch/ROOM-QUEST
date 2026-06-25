@@ -62,6 +62,63 @@
   .quest h2{ font-size:23px; font-weight:700; margin:12px 0 6px; }
   .quest p{ margin:0; color:var(--ink-2); font-size:14px; line-height:1.5; }
 
+  /* 今日のクエスト（3つ・スワイプで完了） */
+  #screen-home{ overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .quest-section{ margin-bottom:14px; }
+  .quest-sec-head{ display:flex; align-items:center; justify-content:space-between; margin:0 2px 10px; }
+  .quest-sec-head .quest-head{ color:var(--accent); }
+  .quest-sec-head .quest-head svg{ width:18px; height:18px; }
+  .quest-sec-head .qh-label{ font-size:13px; font-weight:700; letter-spacing:.03em; }
+  .quest-progress{ font-size:12px; color:var(--ink-3); font-weight:600; }
+  .quest-help{ font-size:11.5px; color:var(--ink-3); margin:4px 2px 0; }
+  .quest-row{ position:relative; border-radius:14px; overflow:hidden; margin-bottom:8px; }
+  .quest-row-bg{ position:absolute; inset:0; background:var(--accent); color:#fff; display:flex;
+    align-items:center; gap:8px; padding-left:18px; font-weight:700; font-size:14px; opacity:0; }
+  .quest-row-bg svg{ width:18px; height:18px; }
+  .quest-card-front{ position:relative; background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:14px; display:flex; align-items:center; gap:10px; box-shadow:var(--shadow-sm);
+    touch-action:pan-y; cursor:grab; user-select:none; -webkit-user-select:none; }
+  .quest-card-front svg{ width:20px; height:20px; color:var(--accent); flex:none; }
+  .quest-card-front .qc-title{ flex:1; font-size:15px; font-weight:600; }
+  .quest-card-front .qc-hint{ font-size:11px; color:var(--ink-3); font-weight:600; white-space:nowrap; }
+  .quest-card-front.done{ background:#FBF8F3; cursor:default; }
+  .quest-card-front.done .qc-title{ text-decoration:line-through; color:var(--ink-3); font-weight:500; }
+  .quest-card-front.done .qc-xp{ font-size:12px; color:var(--accent); font-weight:700; white-space:nowrap; }
+  .pending-note{ font-size:12px; color:var(--accent-ink); background:var(--accent-tint);
+    border-radius:12px; padding:10px 14px; margin-bottom:6px; }
+
+  /* トースト（控えめ） */
+  .toast{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 26px);
+    transform:translateX(-50%) translateY(16px); background:var(--ink); color:#fff; padding:10px 18px;
+    border-radius:999px; font-size:14px; font-weight:600; opacity:0; transition:opacity .25s ease, transform .25s ease;
+    z-index:100; pointer-events:none; box-shadow:var(--shadow-md); max-width:80%; text-align:center; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* 相棒：レベルで育つ植物 */
+  .companion{ display:flex; align-items:center; gap:14px; padding:14px 16px; margin-bottom:14px; }
+  .companion .plant{ flex:none; width:88px; height:104px; }
+  .companion .plant svg{ width:100%; height:100%; display:block; overflow:visible; }
+  .companion .foliage{ transform-box:fill-box; transform-origin:50% 100%; animation:psway 4.5s ease-in-out infinite alternate; }
+  @keyframes psway{ from{ transform:rotate(-2deg);} to{ transform:rotate(2deg);} }
+  .companion .c-name{ font-size:12px; color:var(--ink-3); font-weight:600; }
+  .companion .c-msg{ font-size:16px; font-weight:800; margin-top:3px; }
+  .companion .c-stage{ font-size:11.5px; color:var(--ink-3); margin-top:6px; line-height:1.4; }
+
+  /* バッジ図鑑 */
+  .badge-sub{ font-size:13px; color:var(--ink-3); font-weight:600; margin:0 2px 14px; }
+  .badge-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:8px; }
+  .badge-tile{ background:var(--surface); border-radius:16px; box-shadow:var(--shadow-sm); padding:14px 6px; text-align:center; }
+  .badge-ic{ width:52px; height:52px; border-radius:50%; margin:0 auto 8px; display:flex; align-items:center; justify-content:center; background:var(--accent-tint); }
+  .badge-ic svg{ width:26px; height:26px; color:var(--accent); }
+  .badge-name{ font-size:11.5px; font-weight:600; color:var(--ink-2); line-height:1.3; }
+  .badge-tile.locked{ opacity:.5; }
+  .badge-tile.locked .badge-ic{ background:#EFE9DE; }
+  .badge-tile.locked .badge-ic svg{ color:var(--ink-3); }
+  .home-badge-count{ font-size:13px; color:var(--ink-3); font-weight:600; margin-right:6px; }
+
+  /* 設定の効果音トグル */
+  .toggle-val{ color:var(--accent); font-weight:700; cursor:pointer; }
+
   .btn-primary{ width:100%; height:var(--btn-h); border:none; border-radius:var(--radius); background:var(--accent);
     color:#fff; font-size:17px; font-weight:700; box-shadow:var(--shadow-md); cursor:pointer; margin-top:18px;
     display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .08s ease, filter .08s ease; }
@@ -218,15 +275,27 @@
       </div>
       <div class="xpbar"><div class="track"><div class="fill" id="xp-bar-fill"></div></div><div class="cap num" id="xp-caption">次のレベルまで あと 100 XP</div></div>
     </div>
-    <div class="card quest">
-      <div class="quest-head">
-        <svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg>
-        <span class="qh-label">今日のクエスト</span>
-        <span class="quest-badge" id="quest-badge" style="display:none">片付け中</span>
+    <div class="card companion">
+      <div class="plant" id="companion-plant"></div>
+      <div>
+        <div class="c-name">あなたの相棒</div>
+        <div class="c-msg" id="companion-msg">めばえ</div>
+        <div class="c-stage" id="companion-stage">片付けてレベルが上がると育つよ</div>
       </div>
-      <h2 id="quest-title">机の上だけ片付ける</h2>
-      <p id="quest-sub">30秒だけでOK。少しでも変われば合格です。</p>
     </div>
+
+    <div class="quest-section">
+      <div class="quest-sec-head">
+        <div class="quest-head" style="margin:0">
+          <svg viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg>
+          <span class="qh-label">今日のクエスト</span>
+        </div>
+        <span class="quest-progress" id="quest-progress">0 / 3 完了</span>
+      </div>
+      <div class="quest-list" id="quest-list"></div>
+      <div class="quest-help">→ カードを右にスワイプで完了（1つ +5 XP）</div>
+    </div>
+    <div class="pending-note" id="pending-note" style="display:none">片付け前は撮影ずみ。終わったら「片付け後を撮影する」を押してね。</div>
     <button class="btn-primary" id="btn-start">
       <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       片付けを始める
@@ -238,6 +307,10 @@
     <button class="btn-quiet" id="btn-open-history">
       <span class="left"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>これまでの記録</span>
       <span class="chev"><svg viewBox="0 0 24 24" width="18" height="18"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <button class="btn-quiet" id="btn-open-badges">
+      <span class="left"><svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>バッジ図鑑</span>
+      <span class="chev"><span class="home-badge-count" id="home-badge-count">0/9</span><svg viewBox="0 0 24 24" width="18" height="18"><path d="m9 18 6-6-6-6"/></svg></span>
     </button>
     <button class="btn-textlink" id="btn-discard" style="display:none">最初からやり直す（Beforeを撮り直す）</button>
     <div class="phase-tag">試作版 Phase5（記録・演出 仕上げ）</div>
@@ -363,11 +436,24 @@
       <div class="group">
         <div class="grow"><span class="g-label">バージョン</span><span class="g-val">試作版 Phase5</span></div>
         <div class="grow"><span class="g-label">撮影モード</span><span class="g-val" id="settings-mode">-</span></div>
+        <div class="grow"><span class="g-label">効果音</span><span class="toggle-val" id="btn-sound">オン</span></div>
         <div class="grow"><p>記録と写真はこの端末の中だけに保存されます。サーバーには送られず、オフラインでも動きます。</p></div>
       </div>
       <div class="group"><div class="grow"><span class="danger-row" id="btn-clear">記録を全部消す（お試し用）</span></div></div>
     </div>
   </section>
+
+  <!-- ========== バッジ図鑑 ========== -->
+  <section id="screen-badges" class="screen">
+    <div class="topbar">
+      <button class="iconbtn back" id="btn-badges-back"><svg viewBox="0 0 24 24" width="22" height="22"><path d="m15 18-6-6 6-6"/></svg>もどる</button>
+      <span class="bar-title">バッジ図鑑</span><span class="spacer40"></span>
+    </div>
+    <div class="badge-sub" id="badge-count">0 / 9 個</div>
+    <div class="badge-grid" id="badge-grid"></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
 
 </div>
 
@@ -379,7 +465,7 @@
 ==================================================================== */
 
 var STORE_KEY = "roomquest_state_v3";
-function defaultState(){ return { level:1, xp:0, streak:0, lastPlayDate:null, sessions:[], pendingBefore:null }; }
+function defaultState(){ return { level:1, xp:0, streak:0, lastPlayDate:null, sessions:[], pendingBefore:null, dailyQuests:null, badges:{}, soundOn:true, everPerfect:false }; }
 
 var state = defaultState();
 var pending = null;
@@ -388,8 +474,17 @@ var capturedAfter = null, thumbAfter = null;
 var overlayOn = false, camStream = null, liveActive = false;
 var USE_LIVE = !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
-var QUEST_SUB_NORMAL = "30秒だけでOK。少しでも変われば合格です。";
-var QUEST_SUB_PENDING = "片付け前は撮影ずみ。終わったら『片付け後を撮影する』を押してね。";
+/* 今日のクエストの種類（この中から毎日3つが選ばれる） */
+var QUEST_POOL = [
+  "机の上を5つ片付ける", "床のものを3つ拾う", "かばんの中を整理する", "ベッドを整える",
+  "1分だけ掃除機をかける", "食器を1つ片付ける", "ペットボトルを1本捨てる", "テーブルを拭く",
+  "いらない紙を1枚捨てる", "充電ケーブルをまとめる", "服を1枚たたむ", "ゴミを1つ捨てる",
+  "窓を1か所だけ拭く", "玄関の靴をそろえる", "引き出しを1つ整理する", "リモコンを定位置に戻す",
+  "本を3冊そろえる", "デスク周りの配線を整える"
+];
+var QUEST_XP = 5;
+var PERFECT_BONUS = 10;                 // 今日の3つ全部クリアのボーナス
+var STREAK_BONUS = { 3:10, 7:20, 14:30, 30:50 };  // 連続日数の節目のボーナス
 var TITLES = { 2:"かたづけ見習い", 3:"せいとんビギナー", 4:"すっきりマスター", 5:"部屋のヒーロー" };
 
 /* レベルの上がりやすさ：1レベルに必要なXP（小さいほど上がりやすい） */
@@ -429,8 +524,199 @@ function renderHome(){
   document.getElementById("btn-start").style.display=ip?"none":"flex";
   document.getElementById("btn-resume").style.display=ip?"flex":"none";
   document.getElementById("btn-discard").style.display=ip?"block":"none";
-  document.getElementById("quest-badge").style.display=ip?"inline-block":"none";
-  document.getElementById("quest-sub").textContent=ip?QUEST_SUB_PENDING:QUEST_SUB_NORMAL;
+  document.getElementById("pending-note").style.display=ip?"block":"none";
+  renderQuests();
+  renderCompanion();
+  updateHomeBadgeCount();
+}
+
+/* ====================================================================
+   今日のクエスト（毎日3つ・スワイプで完了・1つ +5XP）
+==================================================================== */
+function escapeHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function pickThree(dateStr){
+  // 日付から決まる順番で3つ選ぶ（同じ日は同じ・日が変わると変わる）
+  var seed=2166136261, i;
+  for(i=0;i<dateStr.length;i++){ seed^=dateStr.charCodeAt(i); seed=(seed*16777619)>>>0; }
+  function rng(){ seed=(seed*1103515245+12345)>>>0; return seed/4294967296; }
+  var idx=[]; for(i=0;i<QUEST_POOL.length;i++){ idx.push(i); }
+  for(i=idx.length-1;i>0;i--){ var j=Math.floor(rng()*(i+1)); var t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
+  var out=[]; for(i=0;i<3;i++){ out.push({ title:QUEST_POOL[idx[i]], done:false }); }
+  return out;
+}
+function ensureDailyQuests(){
+  var today=todayStr();
+  if(!state.dailyQuests || state.dailyQuests.date!==today){
+    state.dailyQuests={ date:today, items:pickThree(today), perfectAwarded:false };
+    saveState();
+  }
+}
+function renderQuests(){
+  ensureDailyQuests();
+  var items=state.dailyQuests.items, done=0, i;
+  for(i=0;i<items.length;i++){ if(items[i].done) done++; }
+  document.getElementById("quest-progress").textContent=done+" / "+items.length+" 完了";
+  var host=document.getElementById("quest-list"); host.innerHTML="";
+  for(i=0;i<items.length;i++){
+    var it=items[i], row=document.createElement("div"); row.className="quest-row";
+    if(it.done){
+      row.innerHTML='<div class="quest-card-front done">'
+        +'<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>'
+        +'<span class="qc-title">'+escapeHtml(it.title)+'</span><span class="qc-xp">+'+QUEST_XP+' XP</span></div>';
+    }else{
+      row.innerHTML='<div class="quest-row-bg"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>完了</div>'
+        +'<div class="quest-card-front">'
+        +'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>'
+        +'<span class="qc-title">'+escapeHtml(it.title)+'</span><span class="qc-hint">スワイプで完了 ›</span></div>';
+    }
+    host.appendChild(row);
+    if(!it.done){ attachSwipe(row.querySelector(".quest-card-front"), i); }
+  }
+}
+function attachSwipe(el, index){
+  var startX=0, startY=0, dx=0, dragging=false, decided=false, horiz=false;
+  function bg(){ return el.parentNode.querySelector(".quest-row-bg"); }
+  el.addEventListener("pointerdown", function(e){
+    dragging=true; decided=false; horiz=false; dx=0; startX=e.clientX; startY=e.clientY;
+    el.style.transition="none";
+    try{ el.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  el.addEventListener("pointermove", function(e){
+    if(!dragging) return;
+    var mx=e.clientX-startX, my=e.clientY-startY;
+    if(!decided && (Math.abs(mx)>6 || Math.abs(my)>6)){ decided=true; horiz=Math.abs(mx)>Math.abs(my); }
+    if(decided && horiz){
+      dx=mx<0?0:mx; el.style.transform="translateX("+dx+"px)";
+      var b=bg(); if(b){ b.style.opacity=String(Math.min(1, dx/(el.offsetWidth*0.4))); }
+      if(e.cancelable) e.preventDefault();
+    }
+  });
+  function end(){
+    if(!dragging) return; dragging=false;
+    el.style.transition="transform .2s ease, opacity .2s ease";
+    if(horiz && dx > el.offsetWidth*0.4){ completeQuest(index, el); }
+    else{ el.style.transform="translateX(0)"; var b=bg(); if(b) b.style.opacity="0"; }
+    dx=0;
+  }
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+}
+function completeQuest(index, el){
+  var items=state.dailyQuests.items;
+  if(!items[index] || items[index].done) return;
+  if(el){ el.style.transform="translateX(110%)"; el.style.opacity="0"; }
+  items[index].done=true;
+  var prevLevel=state.level;
+  state.xp+=QUEST_XP;
+  sndComplete();
+  // 全部できたらパーフェクトボーナス（その日1回だけ）
+  var allDone=true, k; for(k=0;k<items.length;k++){ if(!items[k].done){ allDone=false; break; } }
+  var perfect=false;
+  if(allDone && !state.dailyQuests.perfectAwarded){
+    state.dailyQuests.perfectAwarded=true; state.everPerfect=true;
+    state.xp+=PERFECT_BONUS; perfect=true;
+  }
+  state.level=levelFromXp(state.xp);
+  var leveled=state.level>prevLevel;
+  saveState();
+  setTimeout(function(){
+    renderHome();
+    checkBadges();
+    if(perfect){ showToast("パーフェクト! +"+PERFECT_BONUS+" XP"); sndPerfect(); }
+    else if(leveled){ showToast("レベルアップ! レベル "+state.level); sndLevel(); }
+    else{ showToast("+"+QUEST_XP+" XP"); }
+  }, 210);
+}
+var toastTimer=null;
+function showToast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.classList.remove("show"); }, 1500);
+}
+
+/* ====================================================================
+   効果音（外部ファイルなし・Web Audioでやさしい音を合成）
+==================================================================== */
+var audioCtx=null;
+function ensureAudio(){
+  if(!state.soundOn) return null;
+  if(!audioCtx){ try{ var AC=window.AudioContext||window.webkitAudioContext; audioCtx=new AC(); }catch(e){ audioCtx=null; } }
+  if(audioCtx && audioCtx.state==="suspended"){ try{ audioCtx.resume(); }catch(e){} }
+  return audioCtx;
+}
+function beep(freq, start, dur, type, peak){
+  var ctx=ensureAudio(); if(!ctx) return;
+  var t0=ctx.currentTime+start, o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||"sine"; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.linearRampToValueAtTime(peak||0.10, t0+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0+dur+0.03);
+}
+function sndComplete(){ beep(660,0,0.16,"sine",0.10); }
+function sndLevel(){ beep(523,0,0.16,"sine",0.10); beep(784,0.12,0.24,"sine",0.10); }
+function sndPerfect(){ beep(523,0,0.13,"sine",0.10); beep(659,0.10,0.13,"sine",0.10); beep(784,0.20,0.26,"sine",0.11); }
+function sndBadge(){ beep(880,0,0.10,"triangle",0.08); beep(1175,0.08,0.16,"triangle",0.08); }
+
+/* ====================================================================
+   相棒：レベルが上がると育つ植物（鉢植え）
+==================================================================== */
+function plantStage(level){ return level<=1?0 : level<=2?1 : level<=4?2 : level<=6?3 : level<=9?4 : 5; }
+var PLANT_SVGS=["<svg class=\"plantsvg\" viewBox=\"0 0 100 122\"><g class=\"foliage\"><g class=\"foliage\"><path d=\"M50 93 L50 86\" stroke=\"#5C9E6A\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><g transform=\"translate(50 87) rotate(-48)\"><path d=\"M0 0 C -6 -3.8499999999999996, -3.5999999999999996 -10.120000000000001, 0 -11 C 3.5999999999999996 -10.120000000000001, 6 -3.8499999999999996, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -9.02\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 87) rotate(48)\"><path d=\"M0 0 C -6 -3.8499999999999996, -3.5999999999999996 -10.120000000000001, 0 -11 C 3.5999999999999996 -10.120000000000001, 6 -3.8499999999999996, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -9.02\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g></g></g><path d=\"M30 96 C 30 95, 31 94, 33 94 L67 94 C 69 94, 70 95, 70 96 L66 115 C 65.6 117, 64 118, 62 118 L38 118 C 36 118, 34.4 117, 34 115 Z\" fill=\"#CE8B63\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M27 91 C 27 90, 28 89.5, 29.5 89.5 L70.5 89.5 C 72 89.5, 73 90, 73 91 L72 96 C 72 97.2, 71 98, 69.5 98 L30.5 98 C 29 98, 28 97.2, 28 96 Z\" fill=\"#DD9C76\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M31 92.5 C 38 90.8, 62 90.8, 69 92.5 C 62 94, 38 94, 31 92.5 Z\" fill=\"#5A4632\" stroke=\"none\"/></svg>", "<svg class=\"plantsvg\" viewBox=\"0 0 100 122\"><g class=\"foliage\"><g class=\"foliage\"><path d=\"M50 93 C 49 83.5, 51 83.5, 50 74\" stroke=\"#5C9E6A\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/><g transform=\"translate(50 80) rotate(-42)\"><path d=\"M0 0 C -8 -5.25, -4.8 -13.8, 0 -15 C 4.8 -13.8, 8 -5.25, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -12.299999999999999\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 80) rotate(42)\"><path d=\"M0 0 C -8 -5.25, -4.8 -13.8, 0 -15 C 4.8 -13.8, 8 -5.25, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -12.299999999999999\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 74) rotate(0)\"><path d=\"M0 0 C -6 -4.55, -3.5999999999999996 -11.96, 0 -13 C 3.5999999999999996 -11.96, 6 -4.55, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -10.66\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g></g></g><path d=\"M30 96 C 30 95, 31 94, 33 94 L67 94 C 69 94, 70 95, 70 96 L66 115 C 65.6 117, 64 118, 62 118 L38 118 C 36 118, 34.4 117, 34 115 Z\" fill=\"#CE8B63\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M27 91 C 27 90, 28 89.5, 29.5 89.5 L70.5 89.5 C 72 89.5, 73 90, 73 91 L72 96 C 72 97.2, 71 98, 69.5 98 L30.5 98 C 29 98, 28 97.2, 28 96 Z\" fill=\"#DD9C76\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M31 92.5 C 38 90.8, 62 90.8, 69 92.5 C 62 94, 38 94, 31 92.5 Z\" fill=\"#5A4632\" stroke=\"none\"/></svg>", "<svg class=\"plantsvg\" viewBox=\"0 0 100 122\"><g class=\"foliage\"><g class=\"foliage\"><path d=\"M50 93 C 49 77.5, 51 77.5, 50 62\" stroke=\"#5C9E6A\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/><g transform=\"translate(50 86) rotate(-46)\"><path d=\"M0 0 C -9 -5.6, -5.3999999999999995 -14.72, 0 -16 C 5.3999999999999995 -14.72, 9 -5.6, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 86) rotate(46)\"><path d=\"M0 0 C -9 -5.6, -5.3999999999999995 -14.72, 0 -16 C 5.3999999999999995 -14.72, 9 -5.6, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 76) rotate(-40)\"><path d=\"M0 0 C -8 -5.6, -4.8 -14.72, 0 -16 C 4.8 -14.72, 8 -5.6, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 76) rotate(40)\"><path d=\"M0 0 C -8 -5.6, -4.8 -14.72, 0 -16 C 4.8 -14.72, 8 -5.6, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 63) rotate(0)\"><path d=\"M0 0 C -7 -5.25, -4.2 -13.8, 0 -15 C 4.2 -13.8, 7 -5.25, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -12.299999999999999\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g></g></g><path d=\"M30 96 C 30 95, 31 94, 33 94 L67 94 C 69 94, 70 95, 70 96 L66 115 C 65.6 117, 64 118, 62 118 L38 118 C 36 118, 34.4 117, 34 115 Z\" fill=\"#CE8B63\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M27 91 C 27 90, 28 89.5, 29.5 89.5 L70.5 89.5 C 72 89.5, 73 90, 73 91 L72 96 C 72 97.2, 71 98, 69.5 98 L30.5 98 C 29 98, 28 97.2, 28 96 Z\" fill=\"#DD9C76\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M31 92.5 C 38 90.8, 62 90.8, 69 92.5 C 62 94, 38 94, 31 92.5 Z\" fill=\"#5A4632\" stroke=\"none\"/></svg>", "<svg class=\"plantsvg\" viewBox=\"0 0 100 122\"><g class=\"foliage\"><g class=\"foliage\"><path d=\"M50 93 C 49 72.5, 51 72.5, 50 52\" stroke=\"#5C9E6A\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/><g transform=\"translate(50 88) rotate(-50)\"><path d=\"M0 0 C -9 -5.949999999999999, -5.3999999999999995 -15.64, 0 -17 C 5.3999999999999995 -15.64, 9 -5.949999999999999, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.94\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 88) rotate(50)\"><path d=\"M0 0 C -9 -5.949999999999999, -5.3999999999999995 -15.64, 0 -17 C 5.3999999999999995 -15.64, 9 -5.949999999999999, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.94\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 78) rotate(-42)\"><path d=\"M0 0 C -9 -6.3, -5.3999999999999995 -16.560000000000002, 0 -18 C 5.3999999999999995 -16.560000000000002, 9 -6.3, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -14.76\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 78) rotate(42)\"><path d=\"M0 0 C -9 -6.3, -5.3999999999999995 -16.560000000000002, 0 -18 C 5.3999999999999995 -16.560000000000002, 9 -6.3, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -14.76\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 68) rotate(-34)\"><path d=\"M0 0 C -8 -5.6, -4.8 -14.72, 0 -16 C 4.8 -14.72, 8 -5.6, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 68) rotate(34)\"><path d=\"M0 0 C -8 -5.6, -4.8 -14.72, 0 -16 C 4.8 -14.72, 8 -5.6, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 54) rotate(0)\"><path d=\"M0 0 C -7 -5.6, -4.2 -14.72, 0 -16 C 4.2 -14.72, 7 -5.6, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g></g></g><path d=\"M30 96 C 30 95, 31 94, 33 94 L67 94 C 69 94, 70 95, 70 96 L66 115 C 65.6 117, 64 118, 62 118 L38 118 C 36 118, 34.4 117, 34 115 Z\" fill=\"#CE8B63\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M27 91 C 27 90, 28 89.5, 29.5 89.5 L70.5 89.5 C 72 89.5, 73 90, 73 91 L72 96 C 72 97.2, 71 98, 69.5 98 L30.5 98 C 29 98, 28 97.2, 28 96 Z\" fill=\"#DD9C76\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M31 92.5 C 38 90.8, 62 90.8, 69 92.5 C 62 94, 38 94, 31 92.5 Z\" fill=\"#5A4632\" stroke=\"none\"/></svg>", "<svg class=\"plantsvg\" viewBox=\"0 0 100 122\"><g class=\"foliage\"><g class=\"foliage\"><path d=\"M50 93 C 49 71.5, 51 71.5, 50 50\" stroke=\"#5C9E6A\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/><g transform=\"translate(50 88) rotate(-50)\"><path d=\"M0 0 C -9 -5.949999999999999, -5.3999999999999995 -15.64, 0 -17 C 5.3999999999999995 -15.64, 9 -5.949999999999999, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.94\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 88) rotate(50)\"><path d=\"M0 0 C -9 -5.949999999999999, -5.3999999999999995 -15.64, 0 -17 C 5.3999999999999995 -15.64, 9 -5.949999999999999, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.94\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 78) rotate(-42)\"><path d=\"M0 0 C -9 -6.3, -5.3999999999999995 -16.560000000000002, 0 -18 C 5.3999999999999995 -16.560000000000002, 9 -6.3, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -14.76\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 78) rotate(42)\"><path d=\"M0 0 C -9 -6.3, -5.3999999999999995 -16.560000000000002, 0 -18 C 5.3999999999999995 -16.560000000000002, 9 -6.3, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -14.76\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 68) rotate(-34)\"><path d=\"M0 0 C -8 -5.6, -4.8 -14.72, 0 -16 C 4.8 -14.72, 8 -5.6, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 68) rotate(34)\"><path d=\"M0 0 C -8 -5.6, -4.8 -14.72, 0 -16 C 4.8 -14.72, 8 -5.6, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><path d=\"M50 43 C 45 43, 45 51, 50 52 C 55 51, 55 43, 50 43 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M46 51 C 48 48, 52 48, 54 51 C 52 53, 48 53, 46 51 Z\" fill=\"#7FB98A\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g></g><path d=\"M30 96 C 30 95, 31 94, 33 94 L67 94 C 69 94, 70 95, 70 96 L66 115 C 65.6 117, 64 118, 62 118 L38 118 C 36 118, 34.4 117, 34 115 Z\" fill=\"#CE8B63\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M27 91 C 27 90, 28 89.5, 29.5 89.5 L70.5 89.5 C 72 89.5, 73 90, 73 91 L72 96 C 72 97.2, 71 98, 69.5 98 L30.5 98 C 29 98, 28 97.2, 28 96 Z\" fill=\"#DD9C76\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M31 92.5 C 38 90.8, 62 90.8, 69 92.5 C 62 94, 38 94, 31 92.5 Z\" fill=\"#5A4632\" stroke=\"none\"/></svg>", "<svg class=\"plantsvg\" viewBox=\"0 0 100 122\"><g class=\"foliage\"><g class=\"foliage\"><path d=\"M50 93 C 49 72.5, 51 72.5, 50 52\" stroke=\"#5C9E6A\" stroke-width=\"4.5\" fill=\"none\" stroke-linecap=\"round\"/><g transform=\"translate(50 90) rotate(-52)\"><path d=\"M0 0 C -9 -5.6, -5.3999999999999995 -14.72, 0 -16 C 5.3999999999999995 -14.72, 9 -5.6, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 90) rotate(52)\"><path d=\"M0 0 C -9 -5.6, -5.3999999999999995 -14.72, 0 -16 C 5.3999999999999995 -14.72, 9 -5.6, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.12\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 80) rotate(-44)\"><path d=\"M0 0 C -9 -5.949999999999999, -5.3999999999999995 -15.64, 0 -17 C 5.3999999999999995 -15.64, 9 -5.949999999999999, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.94\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 80) rotate(44)\"><path d=\"M0 0 C -9 -5.949999999999999, -5.3999999999999995 -15.64, 0 -17 C 5.3999999999999995 -15.64, 9 -5.949999999999999, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -13.94\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 70) rotate(-36)\"><path d=\"M0 0 C -8 -5.25, -4.8 -13.8, 0 -15 C 4.8 -13.8, 8 -5.25, 0 0 Z\" fill=\"#5FA46E\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -12.299999999999999\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 70) rotate(36)\"><path d=\"M0 0 C -8 -5.25, -4.8 -13.8, 0 -15 C 4.8 -13.8, 8 -5.25, 0 0 Z\" fill=\"#6FB07A\" stroke=\"#5B5046\" stroke-width=\"2\" stroke-linejoin=\"round\"/><path d=\"M0 -1 L0 -12.299999999999999\" stroke=\"#5B5046\" stroke-width=\"1.2\" fill=\"none\" opacity=\"0.45\" stroke-linecap=\"round\"/></g><g transform=\"translate(50 50) rotate(0)\"><path d=\"M0 -2 C -6.3 -6.3, -4.5 -15.299999999999999, 0 -15.299999999999999 C 4.5 -15.299999999999999, 6.3 -6.3, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(50 50) rotate(72)\"><path d=\"M0 -2 C -6.3 -6.3, -4.5 -15.299999999999999, 0 -15.299999999999999 C 4.5 -15.299999999999999, 6.3 -6.3, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(50 50) rotate(144)\"><path d=\"M0 -2 C -6.3 -6.3, -4.5 -15.299999999999999, 0 -15.299999999999999 C 4.5 -15.299999999999999, 6.3 -6.3, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(50 50) rotate(216)\"><path d=\"M0 -2 C -6.3 -6.3, -4.5 -15.299999999999999, 0 -15.299999999999999 C 4.5 -15.299999999999999, 6.3 -6.3, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(50 50) rotate(288)\"><path d=\"M0 -2 C -6.3 -6.3, -4.5 -15.299999999999999, 0 -15.299999999999999 C 4.5 -15.299999999999999, 6.3 -6.3, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><circle cx=\"50\" cy=\"50\" r=\"5.58\" fill=\"#F2C94C\" stroke=\"#5B5046\" stroke-width=\"1.6\"/><g transform=\"translate(38 60) rotate(0)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(38 60) rotate(72)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(38 60) rotate(144)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(38 60) rotate(216)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(38 60) rotate(288)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><circle cx=\"38\" cy=\"60\" r=\"3.7199999999999998\" fill=\"#F2C94C\" stroke=\"#5B5046\" stroke-width=\"1.6\"/><g transform=\"translate(62 60) rotate(0)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(62 60) rotate(72)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(62 60) rotate(144)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(62 60) rotate(216)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><g transform=\"translate(62 60) rotate(288)\"><path d=\"M0 -2 C -4.199999999999999 -4.199999999999999, -3.0 -10.2, 0 -10.2 C 3.0 -10.2, 4.199999999999999 -4.199999999999999, 0 -2 Z\" fill=\"#F2C0CB\" stroke=\"#5B5046\" stroke-width=\"1.6\" stroke-linejoin=\"round\"/></g><circle cx=\"62\" cy=\"60\" r=\"3.7199999999999998\" fill=\"#F2C94C\" stroke=\"#5B5046\" stroke-width=\"1.6\"/></g></g><path d=\"M30 96 C 30 95, 31 94, 33 94 L67 94 C 69 94, 70 95, 70 96 L66 115 C 65.6 117, 64 118, 62 118 L38 118 C 36 118, 34.4 117, 34 115 Z\" fill=\"#CE8B63\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M27 91 C 27 90, 28 89.5, 29.5 89.5 L70.5 89.5 C 72 89.5, 73 90, 73 91 L72 96 C 72 97.2, 71 98, 69.5 98 L30.5 98 C 29 98, 28 97.2, 28 96 Z\" fill=\"#DD9C76\" stroke=\"#5B5046\" stroke-width=\"2.4\" stroke-linejoin=\"round\"/><path d=\"M31 92.5 C 38 90.8, 62 90.8, 69 92.5 C 62 94, 38 94, 31 92.5 Z\" fill=\"#5A4632\" stroke=\"none\"/></svg>"];
+function plantSVG(level){ return PLANT_SVGS[plantStage(level)]; }
+var COMPANION_MSG=["めばえ","ふたばが出た","ぐんぐん成長中","葉がしげってきた","つぼみがついた","花が咲いた！"];
+function renderCompanion(){
+  var st=plantStage(state.level);
+  document.getElementById("companion-plant").innerHTML=plantSVG(state.level);
+  document.getElementById("companion-msg").textContent=COMPANION_MSG[st];
+  document.getElementById("companion-stage").textContent= st>=5 ? "満開！ また片付けて長く育てよう" : "片付けてレベルが上がると育つよ";
+}
+
+/* ====================================================================
+   バッジ図鑑（実績あつめ）
+==================================================================== */
+var IC_LEAF='<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>';
+var IC_FLAME='<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>';
+var IC_STAR='<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.8 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/>';
+var IC_CHECK='<path d="M20 6 9 17l-5-5"/>';
+var IC_BROOM='<path d="M19.4 4.6 14 10"/><path d="M11 7l6 6"/><path d="M14 13c-2 2-3 4-3 7H4c0-4 2-6 4-8z"/>';
+var IC_UP='<path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/>';
+var IC_TROPHY='<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/>';
+var BADGES=[
+  { id:"first",   name:"はじめの一歩", svg:IC_BROOM,  test:function(s,m){ return m.sessionCount>=1; } },
+  { id:"clean10", name:"10回そうじ",   svg:IC_BROOM,  test:function(s,m){ return m.sessionCount>=10; } },
+  { id:"perfect", name:"パーフェクト",  svg:IC_CHECK,  test:function(s,m){ return s.everPerfect===true; } },
+  { id:"streak3", name:"3日れんぞく",   svg:IC_FLAME,  test:function(s,m){ return s.streak>=3; } },
+  { id:"streak7", name:"7日れんぞく",   svg:IC_FLAME,  test:function(s,m){ return s.streak>=7; } },
+  { id:"streak30",name:"30日れんぞく",  svg:IC_FLAME,  test:function(s,m){ return s.streak>=30; } },
+  { id:"imp50",   name:"大改善 +50",    svg:IC_UP,     test:function(s,m){ return m.bestImp>=50; } },
+  { id:"lv5",     name:"レベル5",       svg:IC_STAR,   test:function(s,m){ return s.level>=5; } },
+  { id:"lv10",    name:"レベル10",      svg:IC_TROPHY, test:function(s,m){ return s.level>=10; } }
+];
+function deriveMetrics(){
+  var best=0,i; for(i=0;i<state.sessions.length;i++){ if(state.sessions[i].improvement>best) best=state.sessions[i].improvement; }
+  return { bestImp:best, sessionCount:state.sessions.length };
+}
+function checkBadges(silent){
+  if(!state.badges) state.badges={};
+  var m=deriveMetrics(), newly=[], i;
+  for(i=0;i<BADGES.length;i++){ var b=BADGES[i]; if(!state.badges[b.id] && b.test(state,m)){ state.badges[b.id]=true; newly.push(b); } }
+  if(newly.length){ saveState(); if(!silent){ showToast("バッジ獲得! 「"+newly[0].name+"」"); sndBadge(); } }
+  return newly;
+}
+function badgeCount(){ var n=0,i; if(!state.badges) return 0; for(i=0;i<BADGES.length;i++){ if(state.badges[BADGES[i].id]) n++; } return n; }
+function updateHomeBadgeCount(){ document.getElementById("home-badge-count").textContent=badgeCount()+"/"+BADGES.length; }
+function renderBadges(){
+  if(!state.badges) state.badges={};
+  document.getElementById("badge-count").textContent=badgeCount()+" / "+BADGES.length+" 個";
+  var grid=document.getElementById("badge-grid"); grid.innerHTML="";
+  for(var i=0;i<BADGES.length;i++){
+    var b=BADGES[i], un=!!state.badges[b.id], t=document.createElement("div");
+    t.className="badge-tile"+(un?"":" locked");
+    t.innerHTML='<div class="badge-ic"><svg viewBox="0 0 24 24">'+b.svg+'</svg></div><div class="badge-name">'+b.name+'</div>';
+    grid.appendChild(t);
+  }
 }
 
 /* ====================================================================
@@ -612,8 +898,8 @@ function finishJudgeError(msg){ startCaptureAfter(); showCaptureError(msg); }
 function showJudgeResult(fb,fa){
   var before=scoreFromFeatures(fb), after=scoreFromFeatures(fa);
   var realImp=after-before, shownImp=Math.max(0,realImp);
-  // もらえるXPを増やす：片付け完了ボーナス15 ＋ 改善×2（最低でも20XP・報酬ゼロ禁止）
-  var xp=Math.max(20, 15 + Math.round(Math.max(0,realImp)*2));
+  // もらえるXPは「改善した分」に連動。改善0なら0XP（クエストでXPを稼げます）
+  var xp=Math.round(shownImp*2);
   var sb=subScores100(fb), sa=subScores100(fa);
   pending={ before:before, after:after, improvement:shownImp, xp:xp, thumbBefore:state.pendingBefore.thumb, thumbAfter:thumbAfter, positive:realImp>0 };
   document.getElementById("judge-thumb-before").src=pending.thumbBefore||"";
@@ -659,13 +945,18 @@ function playReward(xp, leveledUp, level, inLevelPct, remain){
 /* ---------- ごほうび ---------- */
 function claimReward(){
   if(!pending) return;
-  var prevLevel=state.level, today=todayStr(), gainedXp=pending.xp, wasPositive=pending.positive;
-  if(state.lastPlayDate===today){} else if(isYesterday(state.lastPlayDate,today)){ state.streak+=1; } else { state.streak=1; }
+  var prevLevel=state.level, today=todayStr(), wasPositive=pending.positive;
+  var streakIncreased=false;
+  if(state.lastPlayDate===today){} else if(isYesterday(state.lastPlayDate,today)){ state.streak+=1; streakIncreased=true; } else { state.streak=1; }
   state.lastPlayDate=today;
-  state.xp+=pending.xp; state.level=levelFromXp(state.xp);
+  // 連続日数の節目ボーナス（その節目に到達した日だけ）
+  var streakBonus=(streakIncreased && STREAK_BONUS[state.streak]) ? STREAK_BONUS[state.streak] : 0;
+  var gainedXp=pending.xp + streakBonus;
+  state.xp+=gainedXp; state.level=levelFromXp(state.xp);
   state.sessions.unshift({ date:today, before:pending.before, after:pending.after, improvement:pending.improvement, xp:pending.xp, thumbBefore:pending.thumbBefore, thumbAfter:pending.thumbAfter });
   if(state.sessions.length>60) state.sessions.length=60;
   state.pendingBefore=null; saveState();
+  checkBadges(true);
 
   var leveledUp=state.level>prevLevel;
   var sub=document.getElementById("reward-sub"), badge=document.getElementById("reward-badge");
@@ -673,12 +964,16 @@ function claimReward(){
     sub.textContent="レベルアップ! レベル "+state.level+" になりました";
     var title=TITLES[state.level];
     if(title){ document.getElementById("reward-badge-text").textContent="称号「"+title+"」を解放"; badge.style.display="inline-flex"; } else { badge.style.display="none"; }
-  }else{ sub.textContent=wasPositive?"よくがんばりました":"今回はキープ。次がんばろう!"; badge.style.display="none"; }
+  }else if(streakBonus>0){ sub.textContent=state.streak+"日連続! ボーナス +"+streakBonus+"XP"; badge.style.display="none"; }
+  else{ sub.textContent=wasPositive?"よくがんばりました":"今回はキープ。次がんばろう!"; badge.style.display="none"; }
 
   var inLv=state.xp%XP_PER_LEVEL, barPct=Math.round(inLv/XP_PER_LEVEL*100), remain=XP_PER_LEVEL-inLv;
   capturedAfter=null; thumbAfter=null; pending=null;
   showScreen("screen-reward");
   playReward(gainedXp, leveledUp, state.level, barPct, remain);
+  if(leveledUp){ sndLevel(); } else if(streakBonus>0){ sndPerfect(); } else if(gainedXp>0){ sndComplete(); }
+  // 連続ボーナスの場合は少し遅れてバッジ獲得トーストが出ても良いように
+  setTimeout(function(){ checkBadges(); }, 300);
 }
 
 /* ====================================================================
@@ -749,6 +1044,8 @@ function bind(){
   document.getElementById("btn-resume").addEventListener("click", startCaptureAfter);
   document.getElementById("btn-discard").addEventListener("click", discardPending);
   document.getElementById("btn-open-history").addEventListener("click", function(){ renderHistory(); showScreen("screen-history"); });
+  document.getElementById("btn-open-badges").addEventListener("click", function(){ renderBadges(); showScreen("screen-badges"); });
+  document.getElementById("btn-badges-back").addEventListener("click", function(){ showScreen("screen-home"); });
   document.getElementById("btn-open-settings").addEventListener("click", function(){ showScreen("screen-settings"); });
   document.getElementById("btn-capture-back").addEventListener("click", leaveCaptureToHome);
   document.getElementById("btn-shoot").addEventListener("click", onShoot);
@@ -767,6 +1064,10 @@ function bind(){
   document.getElementById("btn-history-back").addEventListener("click", function(){ showScreen("screen-home"); });
   document.getElementById("btn-settings-back").addEventListener("click", function(){ showScreen("screen-home"); });
   document.getElementById("btn-clear").addEventListener("click", clearData);
+  document.getElementById("btn-sound").addEventListener("click", function(){
+    state.soundOn=!state.soundOn; saveState(); updateSoundLabel();
+    if(state.soundOn){ sndComplete(); }
+  });
   document.addEventListener("visibilitychange", function(){
     if(document.hidden){ stopLiveCamera(); }
     else{ var cap=document.getElementById("screen-capture"); if(cap.classList.contains("active") && USE_LIVE && captureContext){ startLiveCamera(captureContext==="after"); } }
@@ -774,7 +1075,9 @@ function bind(){
 }
 
 /* ---------- 起動 ---------- */
-loadState(); renderHome(); bind();
+function updateSoundLabel(){ document.getElementById("btn-sound").textContent=state.soundOn?"オン":"オフ"; }
+loadState(); checkBadges(true); renderHome(); bind();
+updateSoundLabel();
 document.getElementById("settings-mode").textContent=USE_LIVE?"ライブ（リアルタイム重ね対応）":"端末カメラ（撮影後に重ね確認）";
 showScreen("screen-home");
 </script>
